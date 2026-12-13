@@ -18,6 +18,5 @@ db.Sequelize = Sequelize;
 db.sequelize = sequelize;
 
 db.productGroups = require("./product-group.model.js")(sequelize, Sequelize);
-db.products = require("./product.model.js")(sequelize, Sequelize);
 
 module.exports = db;
