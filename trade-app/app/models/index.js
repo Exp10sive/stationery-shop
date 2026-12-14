@@ -31,4 +31,6 @@ db.stock = require("./stock.model.js")(sequelize, Sequelize);
 db.priceList = require("./pricelist.model.js")(sequelize, Sequelize);
 db.payment = require("./payment.model.js")(sequelize, Sequelize);
 
+require("./references.model.js")(db);
+
 module.exports = db;
