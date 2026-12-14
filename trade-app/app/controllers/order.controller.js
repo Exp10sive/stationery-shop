@@ -1,6 +1,7 @@
 const db = require("../models");
 const Order = db.order;
 const Op = db.Sequelize.Op;
+const QueryTypes = db.Sequelize.QueryTypes;
 
 exports.create = (req, res) => {
   if (!req.body || Object.keys(req.body).length === 0) {
@@ -70,5 +71,43 @@ exports.deleteAll = (req, res) => {
     .then(nums => res.send({ message: `${nums} Order were deleted successfully!` }))
     .catch(err => res.status(500).send({
       message: err.message || "Some error occurred while removing all Order."
+    }));
+};
+
+// Запрос 3: Получить все заказы конкретного клиента
+exports.getOrdersByCustomer = (req, res) => {
+  const customerId = req.params.customerId;
+
+  db.sequelize.query(
+    'SELECT o.* FROM orders o WHERE o.customer_id = :customerId',
+    {
+      model: Order,
+      mapToModel: true,
+      replacements: { customerId: customerId },
+      type: QueryTypes.SELECT,
+    }
+  )
+    .then(result => res.send(result))
+    .catch(err => res.status(500).send({
+      message: err.message || "Error retrieving Orders by customer."
+    }));
+};
+
+// Запрос 4: Получить заказы по статусу
+exports.getOrdersByStatus = (req, res) => {
+  const status = req.params.status;
+
+  db.sequelize.query(
+    'SELECT o.* FROM orders o WHERE o.status = :status',
+    {
+      model: Order,
+      mapToModel: true,
+      replacements: { status: status },
+      type: QueryTypes.SELECT,
+    }
+  )
+    .then(result => res.send(result))
+    .catch(err => res.status(500).send({
+      message: err.message || "Error retrieving Orders by status."
     }));
 };

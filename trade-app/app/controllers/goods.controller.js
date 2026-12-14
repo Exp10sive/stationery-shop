@@ -1,6 +1,8 @@
 const db = require("../models");
 const Goods = db.goods;
+const ProductGroup = db.productGroup;
 const Op = db.Sequelize.Op;
+const QueryTypes = db.Sequelize.QueryTypes;
 
 exports.create = (req, res) => {
   if (!req.body || Object.keys(req.body).length === 0) {
@@ -70,5 +72,89 @@ exports.deleteAll = (req, res) => {
     .then(nums => res.send({ message: `${nums} Goods were deleted successfully!` }))
     .catch(err => res.status(500).send({
       message: err.message || "Some error occurred while removing all Goods."
+    }));
+};
+
+exports.getGoodsGroupName = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize.query(
+    `SELECT pg.name FROM productgroups pg LEFT JOIN goods g ON pg.id = g.product_group_id WHERE g.id = ${id}`,
+    {
+      type: QueryTypes.SELECT,
+    }
+  )
+    .then(result => {
+      res.send({
+        name: (result[0] && result[0].name) ? result[0].name : "NO_NAME_ERROR"
+      });
+    })
+    .catch(err => {
+      res.status(500).send({
+        message:
+          err.message || "Some error occurred while getting product group name."
+      });
+    });
+};
+
+exports.getGoodsGroup = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize.query(
+    'SELECT pg.* FROM productgroups pg LEFT JOIN goods g ON pg.id = g.product_group_id WHERE g.id = :id',
+    {
+      model: ProductGroup,
+      mapToModel: true,
+      replacements: { id: id },
+      type: QueryTypes.SELECT,
+    }
+  )
+    .then(result => {
+      console.log(JSON.stringify(result[0]));
+      res.send(result[0]);
+    })
+    .catch(err => {
+      res.status(500).send({
+        message:
+          err.message || "Some error occurred while getting product group."
+      });
+    });
+};
+
+// Запрос 1: Получить все товары заданной категории
+exports.getGoodsByGroup = (req, res) => {
+  const groupId = req.params.groupId;
+
+  db.sequelize.query(
+    'SELECT g.* FROM goods g WHERE g.product_group_id = :groupId',
+    {
+      model: Goods,
+      mapToModel: true,
+      replacements: { groupId: groupId },
+      type: QueryTypes.SELECT,
+    }
+  )
+    .then(result => res.send(result))
+    .catch(err => res.status(500).send({
+      message: err.message || "Error retrieving Goods by group."
+    }));
+};
+
+// Запрос 2: Получить все товары заданного производителя
+exports.getGoodsByProducer = (req, res) => {
+  const producer = req.params.producer;
+
+  db.sequelize.query(
+    'SELECT g.* FROM goods g WHERE g.producer = :producer',
+    {
+      model: Goods,
+      mapToModel: true,
+      replacements: { producer: producer },
+      type: QueryTypes.SELECT,
+    }
+  )
+    .then(result => res.send(result))
+    .catch(err => res.status(500).send({
+      message: err.message || "Error retrieving Goods by producer."
     }));
 };

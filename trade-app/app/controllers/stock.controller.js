@@ -1,6 +1,7 @@
 const db = require("../models");
 const Stock = db.stock;
 const Op = db.Sequelize.Op;
+const QueryTypes = db.Sequelize.QueryTypes;
 
 exports.create = (req, res) => {
   if (!req.body || Object.keys(req.body).length === 0) {
@@ -67,5 +68,24 @@ exports.deleteAll = (req, res) => {
     .then(nums => res.send({ message: `${nums} Stock were deleted successfully!` }))
     .catch(err => res.status(500).send({
       message: err.message || "Some error occurred while removing all Stock."
+    }));
+};
+
+// Запрос 5: Получить остатки товаров на выбранном складе
+exports.getStocksByWarehouse = (req, res) => {
+  const warehouseId = req.params.warehouseId;
+
+  db.sequelize.query(
+    'SELECT s.* FROM stocks s WHERE s.warehouse_id = :warehouseId',
+    {
+      model: Stock,
+      mapToModel: true,
+      replacements: { warehouseId: warehouseId },
+      type: QueryTypes.SELECT,
+    }
+  )
+    .then(result => res.send(result))
+    .catch(err => res.status(500).send({
+      message: err.message || "Error retrieving Stocks by warehouse."
     }));
 };

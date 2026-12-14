@@ -1,6 +1,7 @@
 const db = require("../models");
 const Payment = db.payment;
 const Op = db.Sequelize.Op;
+const QueryTypes = db.Sequelize.QueryTypes;
 
 exports.create = (req, res) => {
   if (!req.body || Object.keys(req.body).length === 0) {
@@ -70,5 +71,24 @@ exports.deleteAll = (req, res) => {
     .then(nums => res.send({ message: `${nums} Payment were deleted successfully!` }))
     .catch(err => res.status(500).send({
       message: err.message || "Some error occurred while removing all Payment."
+    }));
+};
+
+// Запрос 6: Получить все оплаты по заданному заказу
+exports.getPaymentsByOrder = (req, res) => {
+  const orderId = req.params.orderId;
+
+  db.sequelize.query(
+    'SELECT p.* FROM payments p WHERE p.order_id = :orderId',
+    {
+      model: Payment,
+      mapToModel: true,
+      replacements: { orderId: orderId },
+      type: QueryTypes.SELECT,
+    }
+  )
+    .then(result => res.send(result))
+    .catch(err => res.status(500).send({
+      message: err.message || "Error retrieving Payments by order."
     }));
 };

@@ -9,6 +9,8 @@ module.exports = app => {
   router.delete("/:id", controller.delete);
   router.delete("/", controller.deleteAll);
 
+  router.get("/by-order/:orderId", controller.getPaymentsByOrder);
+
   app.use("/api/payments", router);
   console.log("router for /api/payments initialized");
 };
